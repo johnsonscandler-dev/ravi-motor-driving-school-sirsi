@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ravi Motor Driving School, Sirsi</title>
+<meta name="claude:search" content="Website for Ravi Motor Driving School in Sirsi. Visitors start in a car cockpit, start the engine and steer on a moving road, then see courses, the licence steps and an enquiry form.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--ink:#14231d;--card:#fff;--green:#0f6b4a;--yellow:#ffc61a;--red:#d7342b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a16;--ink:#e8efea;--card:#1a2822;--green:#5fd3a6;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a16;--ink:#e8efea;--card:#1a2822;--green:#5fd3a6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Mukta,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Semi Condensed",sans-serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(40px,8vw,76px)}h2{font-size:34px}h3{font-size:22px}
+button,.btn{font:600 17px Mukta,sans-serif;border:0;border-radius:8px;padding:12px 22px;background:var(--yellow);color:#14231d;cursor:pointer;text-decoration:none;display:inline-block}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#cockpit{position:fixed;inset:0;z-index:20;background:#0c1210;overflow:hidden;touch-action:none;transition:transform .9s,opacity .9s}
+#cockpit.gone{transform:scale(1.8);opacity:0;pointer-events:none;visibility:hidden;transition:transform .9s,opacity .9s,visibility 0s .9s}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.pillar{position:absolute;top:0;bottom:30%;width:9%;background:#0c1210;clip-path:polygon(0 0,35% 0,100% 100%,0 100%)}
+.pillar.r{right:0;transform:scaleX(-1)}
+.dash{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(#24322d,#0c1210 60%);border-radius:50% 50% 0 0/40px 40px 0 0;border-top:3px solid #3d5149}
+#wheel{position:absolute;right:8%;bottom:-13vmin;width:min(52vmin,360px);cursor:grab}
+.panel{position:absolute;left:5%;bottom:calc(20px + env(safe-area-inset-bottom,0px));color:#e8efea;max-width:50%}
+.speed{font:800 56px/1 "Barlow Semi Condensed",sans-serif;color:var(--yellow)}
+.sign{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(90%,520px);background:#0f6b4a;color:#fff;border:4px solid #fff;border-radius:12px;padding:12px;text-align:center}
+.sign h2{margin:0;font-size:clamp(24px,5vw,36px)}
+.skip{background:none;color:#e8efea;text-decoration:underline;padding:6px 0;display:block}
+main section,header,footer{max-width:960px;margin:auto;padding:56px 20px}
+.l{display:inline-grid;place-items:center;width:56px;height:56px;background:#fff;color:var(--red);border:2px solid var(--red);font:800 42px "Barlow Semi Condensed",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.grid article{background:var(--card);padding:20px;border-top:6px solid var(--yellow)}
+ol{list-style:none;padding:0 0 0 28px;border-left:14px solid #3a453f;counter-reset:km}
+ol li{counter-increment:km;margin:0 0 26px}
+ol li b:before{content:counter(km) ". "}
+form{display:grid;gap:12px;max-width:440px}
+input,select{font:inherit;padding:11px;border-radius:8px;border:1px solid #789;background:var(--card);color:var(--ink);width:100%}
+</style>
+</head>
+<body>
+<div id="cockpit">
+ <canvas id="road" aria-label="Road seen through the windscreen"></canvas>
+ <div class="pillar"></div><div class="pillar r"></div>
+ <div class="sign"><h2>Ravi Motor Driving School</h2>Sirsi</div>
+ <div class="dash"></div>
+ <svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Steering wheel, drag left or right"><g fill="none" stroke="#070b09"><circle cx="100" cy="100" r="88" stroke-width="20"/><path d="M15 100H185M100 100V188" stroke-width="18"/></g><circle cx="100" cy="100" r="88" fill="none" stroke="#54685f" stroke-width="2"/><circle cx="100" cy="100" r="32" fill="#1c2824"/><text x="100" y="112" text-anchor="middle" font-size="34" font-weight="800" fill="#ffc61a">R</text></svg>
+ <div class="panel">
+  <div><span class="speed" id="kmh">0</span> km/h</div>
+  <p id="hint">Start the engine. Drag to steer.</p>
+  <button id="start">Start engine</button>
+  <button class="skip" id="skip">Skip to website</button>
+ </div>
+</div>
+
+<header>
+ <span class="l" aria-label="Learner">L</span>
+ <h1>Learn to drive with confidence in Sirsi</h1>
+ <p>Ravi Motor Driving School takes you from your first gear change to your driving test.</p>
+ <a class="btn" href="#join">Book a class</a> <button id="again">Sit in the car again</button>
+</header>
+<main>
+<section>
+ <h2>Courses</h2>
+ <div class="grid">
+  <article><h3>Car training</h3>For first-time drivers: controls, clutch and gears, traffic, parking and reversing.</article>
+  <article><h3>Two-wheeler training</h3>Balance, braking and safe riding in town traffic.</article>
+  <article><h3>Refresher classes</h3>Already have a licence but feel unsure? Practise hills, night driving and narrow roads.</article>
+ </div>
+</section>
+<section>
+ <h2>Your road to a licence</h2>
+ <ol>
+  <li><b>Apply for a learner’s licence</b><br>Apply on the Parivahan Sarathi portal and pass the road-rules test.</li>
+  <li><b>Practise with an instructor</b><br>Drive with L plates until you are comfortable.</li>
+  <li><b>Book your driving test</b><br>You can apply 30 days after getting your learner’s licence.</li>
+  <li><b>Pass the test at the RTO</b><br>Your driving licence follows.</li>
+ </ol>
+</section>
+<section id="join">
+ <h2>Book a class</h2>
+ <form id="f">
+  <label>Your name<input id="n" required></label>
+  <label>Course<select id="c"><option>Car training</option><option>Two-wheeler training</option><option>Refresher classes</option></select></label>
+  <button>Send on WhatsApp</button>
+  <p id="msg" role="status"></p>
+ </form>
+</section>
+</main>
+<footer><b>Ravi Motor Driving School</b><br>Sirsi, Karnataka</footer>
+
+<script>
+const PHONE=""; // school's WhatsApp number with country code, e.g. 91XXXXXXXXXX
+const $=id=>document.getElementById(id),cv=$("road"),g=cv.getContext("2d");
+let on=false,v=0,d=0,steer=0,x=0,last=0,drag=null;
+function draw(t){
+ const dt=Math.min((t-last)/1000,.05);last=t;
+ const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,h=H*.4;
+ v+=((on?40:0)-v)*dt;d+=v*dt;x+=steer*v*dt*.04;x=Math.max(-.6,Math.min(.6,x));
+ g.fillStyle="#9fd0e8";g.fillRect(0,0,W,h);
+ g.fillStyle="#2f7d4f";g.beginPath();g.moveTo(0,h);for(let i=0;i<=10;i++)g.lineTo(W*i/10,h-25-30*Math.abs(Math.sin(i*1.7)));g.lineTo(W,h);g.fill();
+ g.fillStyle="#3f8f45";g.fillRect(0,h,W,H);
+ // left-hand traffic: the car sits left of the centre line
+ for(let y=h;y<H*.8;y+=3){
+  const p=(y-h)/(H*.3),z=1/(p+.04),c=W/2+p*W*(.25-x),w=20+p*W*.55;
+  g.fillStyle="#3a423f";g.fillRect(c-w,y,w*2,4);
+  g.fillStyle="#fff";g.fillRect(c-w,y,3+p*6,4);g.fillRect(c+w,y,3+p*6,4);
+  if((z*6+d*.4)%4<2)g.fillRect(c-p*4,y,2+p*8,4);
+ }
+ $("kmh").textContent=Math.round(v);
+ if(!$("cockpit").classList.contains("gone"))requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+const turn=s=>{steer=Math.max(-1,Math.min(1,s));$("wheel").style.transform=`rotate(${steer*100}deg)`};
+$("cockpit").onpointerdown=e=>{if(!e.target.closest("button"))drag=e.clientX};
+onpointermove=e=>{if(drag!==null)turn((e.clientX-drag)/150)};
+onpointerup=onpointercancel=()=>{drag=null;turn(0)};
+onkeydown=e=>{if(e.key==="ArrowLeft")turn(-.5);if(e.key==="ArrowRight")turn(.5)};
+onkeyup=e=>{if(e.key.startsWith("Arrow"))turn(0)};
+function rev(){try{const a=new AudioContext(),o=a.createOscillator(),n=a.createGain(),t=a.currentTime;o.type="sawtooth";o.frequency.setValueAtTime(40,t);o.frequency.exponentialRampToValueAtTime(130,t+1);o.frequency.exponentialRampToValueAtTime(60,t+2);n.gain.setValueAtTime(.12,t);n.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(n).connect(a.destination);o.start();o.stop(t+2.3)}catch(e){}}
+function enter(){$("cockpit").classList.add("gone");document.body.style.overflow="";scrollTo(0,0)}
+$("start").onclick=()=>{if(on)return enter();on=true;rev();$("start").textContent="Enter the school";$("hint").textContent="You’re driving. Drag to steer."};
+$("skip").onclick=enter;
+$("again").onclick=()=>{$("cockpit").classList.remove("gone");document.body.style.overflow="hidden";last=performance.now();requestAnimationFrame(draw)};
+document.body.style.overflow="hidden";
+$("f").onsubmit=e=>{e.preventDefault();if(!PHONE){$("msg").textContent="Online booking is not set up yet. Please visit the school in Sirsi.";return}open(`https://wa.me/${PHONE}?text=`+encodeURIComponent(`Hello, I am ${$("n").value}. I want to join ${$("c").value}.`),"_blank")};
+</script>
+</body>
+</html>
